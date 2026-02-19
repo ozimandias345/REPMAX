@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REPMAX — Boceto de App</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080B10;
+    --surface: #0F1520;
+    --surface2: #161E2E;
+    --blue: #3B82F6;
+    --blue-bright: #60A5FA;
+    --green: #10B981;
+    --yellow: #F59E0B;
+    --text: #F1F5F9;
+    --muted: #64748B;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  body {
+    background: #0A0D14;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(59,130,246,0.12);
+    border: 1px solid rgba(59,130,246,0.3);
+    color: var(--blue-bright);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 80px);
+    letter-spacing: 4px;
+    line-height: 1;
+    background: linear-gradient(135deg, #fff 0%, #60A5FA 60%, #3B82F6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-top: 10px;
+    font-weight: 300;
+  }
+
+  /* PHONE FRAME */
+  .phones-row {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 1200px;
+  }
+
+  .phone-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .screen-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .phone {
+    width: 220px;
+    height: 440px;
+    background: var(--surface);
+    border-radius: 36px;
+    border: 1.5px solid rgba(255,255,255,0.1);
+    overflow: hidden;
+    position: relative;
+    box-shadow:
+      0 0 0 6px rgba(255,255,255,0.03),
+      0 40px 80px rgba(0,0,0,0.6),
+      0 0 40px rgba(59,130,246,0.08);
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .phone:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow:
+      0 0 0 6px rgba(255,255,255,0.05),
+      0 60px 100px rgba(0,0,0,0.7),
+      0 0 60px rgba(59,130,246,0.18);
+  }
+
+  /* Notch */
+  .notch {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 22px;
+    background: #000;
+    border-radius: 100px;
+    z-index: 10;
+  }
+
+  /* Status bar */
+  .status-bar {
+    position: absolute;
+    top: 0;
+    left: 0; right: 0;
+    height: 42px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 18px 6px;
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--text);
+    z-index: 9;
+  }
+
+  .screen-content {
+    position: absolute;
+    top: 42px;
+    left: 0; right: 0; bottom: 0;
+    overflow: hidden;
+  }
+
+  /* ─── PANTALLA 1: BIENVENIDA ─────────────────────── */
+  .s1 { background: var(--surface); }
+  .s1-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.25) 0%, transparent 65%);
+  }
+  .s1-logo {
+    position: absolute;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+  }
+  .s1-logo .bolt { font-size: 36px; }
+  .s1-logo .name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: #fff;
+    line-height: 1;
+  }
+  .s1-logo .sub { font-size: 8px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  .s1-question {
+    position: absolute;
+    top: 135px;
+    left: 16px; right: 16px;
+    text-align: center;
+  }
+  .s1-question p { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .s1-question h3 { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.3; }
+
+  .s1-goals {
+    position: absolute;
+    top: 210px;
+    left: 14px; right: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .goal-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.2s;
+  }
+  .goal-btn.active { background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.4); }
+  .goal-btn .icon { font-size: 20px; width: 32px; text-align: center; }
+  .goal-btn .info { flex: 1; }
+  .goal-btn .info .gtitle { font-size: 11px; font-weight: 600; color: var(--text); }
+  .goal-btn .info .gdesc { font-size: 9px; color: var(--muted); }
+  .goal-btn .arrow { font-size: 12px; color: var(--muted); }
+
+  .s1-cta {
+    position: absolute;
+    bottom: 20px;
+    left: 14px; right: 14px;
+  }
+  .cta-btn {
+    width: 100%;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* ─── PANTALLA 2: RUTINA IA ──────────────────────── */
+  .s2 { background: var(--surface); }
+  .s2-header {
+    padding: 14px 16px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .s2-header h3 { font-size: 13px; font-weight: 700; }
+  .s2-header .ai-badge {
+    background: rgba(16,185,129,0.15);
+    border: 1px solid rgba(16,185,129,0.3);
+    color: var(--green);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 100px;
+    text-transform: uppercase;
+  }
+
+  .s2-day {
+    margin: 0 14px 10px;
+    background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(59,130,246,0.05));
+    border: 1px solid rgba(59,130,246,0.25);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .s2-day .day-icon { font-size: 20px; }
+  .s2-day .day-info .day-title { font-size: 11px; font-weight: 700; }
+  .s2-day .day-info .day-sub { font-size: 9px; color: var(--muted); }
+
+  .s2-list { padding: 0 14px; display: flex; flex-direction: column; gap: 6px; }
+  .ex-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 11px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .ex-card.highlight { border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.08); }
+  .ex-num { width: 22px; height: 22px; background: var(--blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; flex-shrink: 0; }
+  .ex-info { flex: 1; }
+  .ex-info .ex-name { font-size: 10px; font-weight: 600; }
+  .ex-info .ex-sets { font-size: 8px; color: var(--muted); }
+  .ex-vid { font-size: 14px; opacity: 0.6; }
+
+  .s2-start {
+    position: absolute;
+    bottom: 16px;
+    left: 14px; right: 14px;
+  }
+
+  /* ─── PANTALLA 3: ENTRENAMIENTO ACTIVO ──────────── */
+  .s3 { background: #060912; }
+  .s3-header {
+    background: var(--surface);
+    padding: 12px 16px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .s3-header .ex-title { font-size: 12px; font-weight: 700; }
+  .s3-header .ex-prog { font-size: 9px; color: var(--muted); }
+
+  .s3-video {
+    margin: 12px 14px;
+    background: var(--surface2);
+    border-radius: 14px;
+    height: 95px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .s3-video .play-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .play-btn { width: 36px; height: 36px; background: rgba(255,255,255,0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .vid-label { position: absolute; bottom: 8px; left: 10px; font-size: 8px; color: rgba(255,255,255,0.7); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+
+  .s3-sets {
+    padding: 0 14px;
+    margin-bottom: 10px;
+  }
+  .s3-sets .sets-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .s3-sets .sets-header span { font-size: 9px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+
+  .set-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 5px;
+  }
+  .set-row.done { border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.07); }
+  .set-num { font-size: 9px; color: var(--muted); width: 14px; font-weight: 600; }
+  .set-field { flex: 1; background: rgba(255,255,255,0.05); border-radius: 7px; padding: 4px 8px; text-align: center; font-size: 10px; font-weight: 700; }
+  .set-x { font-size: 9px; color: var(--muted); }
+  .set-check { font-size: 14px; }
+
+  .s3-rest {
+    margin: 0 14px;
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .rest-info { display: flex; align-items: center; gap: 8px; }
+  .rest-info .icon { font-size: 16px; }
+  .rest-info .label { font-size: 9px; color: var(--muted); }
+  .rest-info .time { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--yellow); letter-spacing: 1px; }
+  .rest-btn { font-size: 9px; color: var(--yellow); font-weight: 600; border: 1px solid rgba(245,158,11,0.3); padding: 4px 8px; border-radius: 20px; }
+
+  /* ─── PANTALLA 4: PROGRESO ───────────────────────── */
+  .s4 { background: var(--surface); }
+  .s4-header { padding: 14px 16px 10px; }
+  .s4-header h3 { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .s4-header p { font-size: 9px; color: var(--muted); }
+
+  .s4-summary {
+    display: flex;
+    gap: 6px;
+    margin: 0 14px 12px;
+  }
+  .stat-box {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-box .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--blue-bright); letter-spacing: 1px; line-height: 1; }
+  .stat-box .stat-lbl { font-size: 8px; color: var(--muted); margin-top: 3px; }
+
+  .s4-chart {
+    margin: 0 14px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    height: 110px;
+    position: relative;
+    overflow: hidden;
+  }
+  .chart-title { font-size: 9px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 5px; height: 70px; }
+  .bar-group { display: flex; flex-direction: column; align-items: center; flex: 1; gap: 3px; }
+  .bar { width: 100%; border-radius: 4px 4px 0 0; transition: opacity 0.2s; }
+  .bar.prev { background: rgba(59,130,246,0.25); }
+  .bar.curr { background: var(--blue); }
+  .bar-day { font-size: 7px; color: var(--muted); }
+
+  .s4-badges {
+    display: flex;
+    gap: 6px;
+    margin: 0 14px;
+  }
+  .badge {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .badge .b-icon { font-size: 18px; }
+  .badge .b-label { font-size: 8px; color: var(--muted); margin-top: 4px; }
+  .badge .b-val { font-size: 10px; font-weight: 700; color: var(--text); }
+
+  /* NAV BAR */
+  .nav-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 52px;
+    background: rgba(15,21,32,0.95);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 4px;
+  }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1; cursor: pointer; }
+  .nav-item .nav-icon { font-size: 16px; }
+  .nav-item .nav-lbl { font-size: 7px; color: var(--muted); }
+  .nav-item.active .nav-icon { filter: drop-shadow(0 0 6px var(--blue)); }
+  .nav-item.active .nav-lbl { color: var(--blue-bright); }
+
+  /* ANNOTATIONS */
+  .annotations {
+    max-width: 1200px;
+    width: 100%;
+    margin-top: 48px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .annotation {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .annotation .ann-num { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: rgba(59,130,246,0.2); line-height: 1; }
+  .annotation h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .annotation p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  @media (max-width: 600px) {
+    .phones-row { gap: 16px; }
+    .phone { width: 190px; height: 380px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">Boceto de App · UX Research</div>
+  <h1>REPMAX</h1>
+  <p>Tu coach de IA en el gym · Wireframe interactivo · Germán Darío Sánchez Zagal · 7C</p>
+</div>
+
+<div class="phones-row">
+
+  <!-- ══ PANTALLA 1: OBJETIVO ══ -->
+  <div class="phone-wrapper">
+    <span class="screen-label">1 — Inicio</span>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>● ▲ ▮▮▮</span>
+      </div>
+      <div class="screen-content s1">
+        <div class="s1-bg"></div>
+        <div class="s1-logo">
+          <div class="bolt">⚡</div>
+          <div class="name">REPMAX</div>
+          <div class="sub">Tu coach de IA</div>
+        </div>
+        <div class="s1-question">
+          <p>¿Cuál es tu objetivo hoy?</p>
+          <h3>Elige y empieza en segundos</h3>
+        </div>
+        <div class="s1-goals">
+          <div class="goal-btn active">
+            <div class="icon">💪</div>
+            <div class="info">
+              <div class="gtitle">Fuerza</div>
+              <div class="gdesc">Cargas pesadas, baja reps</div>
+            </div>
+            <div class="arrow">›</div>
+          </div>
+          <div class="goal-btn">
+            <div class="icon">🔥</div>
+            <div class="info">
+              <div class="gtitle">Definición</div>
+              <div class="gdesc">Quemar grasa, mantener músculo</div>
+            </div>
+            <div class="arrow">›</div>
+          </div>
+          <div class="goal-btn">
+            <div class="icon">📈</div>
+            <div class="info">
+              <div class="gtitle">Volumen</div>
+              <div class="gdesc">Ganar masa muscular</div>
+            </div>
+            <div class="arrow">›</div>
+          </div>
+        </div>
+        <div class="s1-cta">
+          <button class="cta-btn">⚡ Generar mi rutina con IA</button>
+        </div>
+        <div class="nav-bar">
+          <div class="nav-item active"><div class="nav-icon">🏠</div><div class="nav-lbl">Inicio</div></div>
+          <div class="nav-item"><div class="nav-icon">📋</div><div class="nav-lbl">Rutina</div></div>
+          <div class="nav-item"><div class="nav-icon">📈</div><div class="nav-lbl">Progreso</div></div>
+          <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-lbl">Perfil</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PANTALLA 2: RUTINA GENERADA ══ -->
+  <div class="phone-wrapper">
+    <span class="screen-label">2 — Rutina IA</span>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>● ▲ ▮▮▮</span>
+      </div>
+      <div class="screen-content s2">
+        <div class="s2-header">
+          <h3>Tu rutina de hoy</h3>
+          <span class="ai-badge">⚡ IA</span>
+        </div>
+        <div class="s2-day">
+          <div class="day-icon">🦵</div>
+          <div class="day-info">
+            <div class="day-title">Día 3 — Piernas</div>
+            <div class="day-sub">6 ejercicios · ~45 min</div>
+          </div>
+        </div>
+        <div class="s2-list">
+          <div class="ex-card highlight">
+            <div class="ex-num">1</div>
+            <div class="ex-info">
+              <div class="ex-name">Sentadilla con barra</div>
+              <div class="ex-sets">4 series × 8 reps · 70 kg</div>
+            </div>
+            <div class="ex-vid">▶</div>
+          </div>
+          <div class="ex-card">
+            <div class="ex-num">2</div>
+            <div class="ex-info">
+              <div class="ex-name">Prensa de piernas</div>
+              <div class="ex-sets">3 series × 12 reps · 120 kg</div>
+            </div>
+            <div class="ex-vid">▶</div>
+          </div>
+          <div class="ex-card">
+            <div class="ex-num">3</div>
+            <div class="ex-info">
+              <div class="ex-name">Extensión de cuádriceps</div>
+              <div class="ex-sets">3 series × 15 reps</div>
+            </div>
+            <div class="ex-vid">▶</div>
+          </div>
+          <div class="ex-card">
+            <div class="ex-num">4</div>
+            <div class="ex-info">
+              <div class="ex-name">Curl femoral</div>
+              <div class="ex-sets">3 series × 12 reps</div>
+            </div>
+            <div class="ex-vid">▶</div>
+          </div>
+        </div>
+        <div class="s2-start" style="bottom:60px">
+          <button class="cta-btn" style="background: var(--green);">▶ Comenzar entrenamiento</button>
+        </div>
+        <div class="nav-bar">
+          <div class="nav-item"><div class="nav-icon">🏠</div><div class="nav-lbl">Inicio</div></div>
+          <div class="nav-item active"><div class="nav-icon">📋</div><div class="nav-lbl">Rutina</div></div>
+          <div class="nav-item"><div class="nav-icon">📈</div><div class="nav-lbl">Progreso</div></div>
+          <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-lbl">Perfil</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PANTALLA 3: ENTRENAMIENTO ACTIVO ══ -->
+  <div class="phone-wrapper">
+    <span class="screen-label">3 — Activo</span>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>● ▲ ▮▮▮</span>
+      </div>
+      <div class="screen-content s3">
+        <div class="s3-header">
+          <div>
+            <div class="ex-title">Sentadilla con barra</div>
+            <div class="ex-prog">Ejercicio 1 de 6</div>
+          </div>
+          <span style="font-size:9px;color:var(--muted)">⏱ 28:14</span>
+        </div>
+        <div class="s3-video">
+          <div style="width:100%;height:100%;background:linear-gradient(135deg,#1a2840,#0f1929);display:flex;align-items:center;justify-content:center;">
+            <span style="font-size:40px;opacity:0.3">🏋️</span>
+          </div>
+          <div class="play-overlay">
+            <div class="play-btn">▶</div>
+          </div>
+          <div class="vid-label">Técnica correcta</div>
+        </div>
+        <div class="s3-sets">
+          <div class="sets-header">
+            <span>Serie</span>
+            <span>Kg</span>
+            <span>Reps</span>
+            <span>✓</span>
+          </div>
+          <div class="set-row done">
+            <div class="set-num">1</div>
+            <div class="set-field">70</div>
+            <div class="set-x">×</div>
+            <div class="set-field">8</div>
+            <div class="set-check">✅</div>
+          </div>
+          <div class="set-row done">
+            <div class="set-num">2</div>
+            <div class="set-field">70</div>
+            <div class="set-x">×</div>
+            <div class="set-field">8</div>
+            <div class="set-check">✅</div>
+          </div>
+          <div class="set-row" style="border-color:rgba(59,130,246,0.4);background:rgba(59,130,246,0.08)">
+            <div class="set-num">3</div>
+            <div class="set-field" style="border:1px solid rgba(59,130,246,0.4);">70</div>
+            <div class="set-x">×</div>
+            <div class="set-field" style="border:1px solid rgba(59,130,246,0.4);">8</div>
+            <div class="set-check" style="opacity:0.3">○</div>
+          </div>
+        </div>
+        <div class="s3-rest">
+          <div class="rest-info">
+            <div class="icon">⏱</div>
+            <div>
+              <div class="label">Descanso</div>
+              <div class="time">1:30</div>
+            </div>
+          </div>
+          <div class="rest-btn">Iniciar</div>
+        </div>
+        <div class="nav-bar">
+          <div class="nav-item"><div class="nav-icon">🏠</div><div class="nav-lbl">Inicio</div></div>
+          <div class="nav-item active"><div class="nav-icon">📋</div><div class="nav-lbl">Rutina</div></div>
+          <div class="nav-item"><div class="nav-icon">📈</div><div class="nav-lbl">Progreso</div></div>
+          <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-lbl">Perfil</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PANTALLA 4: PROGRESO ══ -->
+  <div class="phone-wrapper">
+    <span class="screen-label">4 — Progreso</span>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>● ▲ ▮▮▮</span>
+      </div>
+      <div class="screen-content s4">
+        <div class="s4-header">
+          <h3>Tu progreso</h3>
+          <p>Semana actual vs. semana anterior</p>
+        </div>
+        <div class="s4-summary">
+          <div class="stat-box">
+            <div class="stat-val">12</div>
+            <div class="stat-lbl">Sesiones</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">+8%</div>
+            <div class="stat-lbl">Fuerza</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">4</div>
+            <div class="stat-lbl">Racha días</div>
+          </div>
+        </div>
+        <div class="s4-chart">
+          <div class="chart-title">Carga total (kg) por día</div>
+          <div class="chart-bars">
+            <div class="bar-group">
+              <div class="bar prev" style="height:35px"></div>
+              <div class="bar curr" style="height:42px"></div>
+              <div class="bar-day">L</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar prev" style="height:20px"></div>
+              <div class="bar curr" style="height:0px"></div>
+              <div class="bar-day">M</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar prev" style="height:40px"></div>
+              <div class="bar curr" style="height:52px"></div>
+              <div class="bar-day">X</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar prev" style="height:0px"></div>
+              <div class="bar curr" style="height:0px"></div>
+              <div class="bar-day">J</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar prev" style="height:38px"></div>
+              <div class="bar curr" style="height:48px"></div>
+              <div class="bar-day">V</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar prev" style="height:25px"></div>
+              <div class="bar curr" style="height:30px"></div>
+              <div class="bar-day">S</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar prev" style="height:0px"></div>
+              <div class="bar curr" style="height:0px"></div>
+              <div class="bar-day">D</div>
+            </div>
+          </div>
+          <div class="legend" style="position:absolute;bottom:8px;right:10px;margin:0;gap:10px">
+            <div class="legend-item"><div class="legend-dot" style="background:rgba(59,130,246,0.3)"></div>Ant.</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Actual</div>
+          </div>
+        </div>
+        <div class="s4-badges">
+          <div class="badge">
+            <div class="b-icon">🏆</div>
+            <div class="b-val">70 kg</div>
+            <div class="b-label">Mejor sentadilla</div>
+          </div>
+          <div class="badge">
+            <div class="b-icon">🔥</div>
+            <div class="b-val">4 días</div>
+            <div class="b-label">Racha activa</div>
+          </div>
+          <div class="badge">
+            <div class="b-icon">⚡</div>
+            <div class="b-val">+3 kg</div>
+            <div class="b-label">Esta semana</div>
+          </div>
+        </div>
+        <div class="nav-bar">
+          <div class="nav-item"><div class="nav-icon">🏠</div><div class="nav-lbl">Inicio</div></div>
+          <div class="nav-item"><div class="nav-icon">📋</div><div class="nav-lbl">Rutina</div></div>
+          <div class="nav-item active"><div class="nav-icon">📈</div><div class="nav-lbl">Progreso</div></div>
+          <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-lbl">Perfil</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end phones-row -->
+
+<!-- ANNOTATIONS -->
+<div class="annotations">
+  <div class="annotation">
+    <div class="ann-num">01</div>
+    <h4>Pantalla de Inicio</h4>
+    <p>El usuario elige su objetivo en 3 botones grandes. Sin configuración previa. La IA genera la rutina al instante con un solo tap.</p>
+  </div>
+  <div class="annotation">
+    <div class="ann-num">02</div>
+    <h4>Rutina Generada por IA</h4>
+    <p>Lista clara de ejercicios con series, reps y peso sugerido. Cada ejercicio tiene un video de técnica integrado. Sin salir de la app.</p>
+  </div>
+  <div class="annotation">
+    <div class="ann-num">03</div>
+    <h4>Entrenamiento Activo</h4>
+    <p>Registro de pesos ultrarrápido en 2 toques. Video de técnica siempre visible. Cronómetro de descanso integrado y automático.</p>
+  </div>
+  <div class="annotation">
+    <div class="ann-num">04</div>
+    <h4>Pantalla de Progreso</h4>
+    <p>Gráfica visual semana vs semana. Récords personales automáticos. Racha de días activos para motivar la constancia.</p>
+  </div>
+</div>
+
+<p style="margin-top:40px;font-size:11px;color:var(--muted);text-align:center;letter-spacing:1px;">
+  REPMAX · Boceto de Wireframe · Germán Darío Sánchez Zagal · Grupo 7C · Ing. Desarrollo y Gestión de Software
+</p>
+
+</body>
+</html>
